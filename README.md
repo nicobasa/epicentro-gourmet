@@ -6,13 +6,13 @@ Aplicación del Grupo 5 para administrar festivales gastronómicos, unidades de 
 
 | Integrante | Controlador REST (Hito 3) | Pull Requests |
 |---|---|---|
-| Basalo, Nicolás Ariel | `PlatoRestController` (`/api/platos`) | [COMPLETAR enlaces] |
-| Fernández, Candela | `PedidoRestController` (`/api/pedidos`) | [COMPLETAR enlaces] |
-| Kersevan, Iván Gabriel | `UnidadVentaRestController` (`/api/unidades`) | [COMPLETAR enlaces] |
-| Radino Nieva, Lucas Emanuel | `FestivalRestController` (`/api/festivales`) | [COMPLETAR enlaces] |
+| Basalo, Nicolás Ariel | `PlatoRestController` (`/api/platos`) | [PR #1](https://github.com/nicobasa/epicentro-gourmet/pull/1) |
+| Fernández, Candela | `PedidoRestController` (`/api/pedidos`) | [PR #5](https://github.com/nicobasa/epicentro-gourmet/pull/5) |
+| Kersevan, Iván Gabriel | `UnidadVentaRestController` (`/api/unidades`) | [PR #4](https://github.com/nicobasa/epicentro-gourmet/pull/4) |
+| Radino Nieva, Lucas Emanuel | `FestivalRestController` (`/api/festivales`) | [PR #2](https://github.com/nicobasa/epicentro-gourmet/pull/2) |
 
-- Repositorio GitHub de entrega: **[COMPLETAR URL]**.
-- Rama de entrega del Hito 3: **`api-rest`**.
+- Repositorio GitHub de entrega: **[nicobasa/epicentro-gourmet](https://github.com/nicobasa/epicentro-gourmet)**.
+- Rama de entrega del Hito 3: **[`api-rest`](https://github.com/nicobasa/epicentro-gourmet/tree/api-rest)**.
 - Diagrama de clases: [docs/diagrama-clases.md](docs/diagrama-clases.md).
 - Guía de defensa (carga de datos y prueba en Swagger): [docs/guia-defensa.md](docs/guia-defensa.md).
 
@@ -27,14 +27,14 @@ API REST del Hito 3, en el paquete `com.epicentrogourmet.test.controller.api`. C
 
 | Controlador | Método y ruta | Parámetros / cuerpo | Permiso | Responsable | Pull Request |
 |---|---|---|---|---|---|
-| `FestivalRestController` | `GET /api/festivales/buscar` | `nombre` (contiene), `temporada`, `desde`, `hasta` (AAAA-MM-DD). Devuelve festivales de esa temporada cuyas fechas están dentro del período. | Público | Radino Nieva, Lucas Emanuel | [COMPLETAR link PR] |
-| `FestivalRestController` | `POST /api/festivales` | JSON con `nombre`, `temporada`, `fechaInicio`, `fechaFin` y los 8 importes de costos. Responde **201** con el festival creado. | ADMIN | Radino Nieva, Lucas Emanuel | [COMPLETAR link PR] |
-| `PedidoRestController` | `GET /api/pedidos/buscar` | `festivalId`, `unidadId`, `desde`, `hasta` (fecha y hora, AAAA-MM-DDThh:mm:ss). | Público | Fernández, Candela | [COMPLETAR link PR] |
-| `PedidoRestController` | `POST /api/pedidos` | JSON con `festivalId`, `unidadVentaId`, `plato1Id`, `cantidad1` y, opcionalmente, `plato2Id`, `cantidad2`. Fecha y hora actuales; solo un festival en curso hoy; caja del día abierta. Responde **201**. | CAJERO / RESPONSABLE de la unidad, ADMIN | Fernández, Candela | [COMPLETAR link PR] |
-| `PlatoRestController` | `GET /api/platos/buscar` | `unidadId`, `nombre` (contiene), `precioMin`, `precioMax`. | Público | Basalo, Nicolás Ariel | [COMPLETAR link PR] |
-| `PlatoRestController` | `POST /api/platos` | JSON con `unidadId`, `nombre`, `precioVenta`, `costoProduccion`. Agrega el plato al menú de la unidad. Responde **201**. | RESPONSABLE de esa unidad, ADMIN | Basalo, Nicolás Ariel | [COMPLETAR link PR] |
-| `UnidadVentaRestController` | `GET /api/unidades/buscar` | `nombre` (contiene), `codigo` (contiene), `festivalId`. | Público | Kersevan, Iván Gabriel | [COMPLETAR link PR] |
-| `UnidadVentaRestController` | `POST /api/unidades/vincular` | `festivalId`, `unidadId`. Vincula la unidad al festival y conserva su canon. | ADMIN | Kersevan, Iván Gabriel | [COMPLETAR link PR] |
+| `FestivalRestController` | `GET /api/festivales/buscar` | `nombre` (contiene), `temporada`, `desde`, `hasta` (AAAA-MM-DD). Devuelve festivales de esa temporada cuyas fechas están dentro del período. | Público | Radino Nieva, Lucas Emanuel | [PR #2](https://github.com/nicobasa/epicentro-gourmet/pull/2) |
+| `FestivalRestController` | `POST /api/festivales` | JSON con `nombre`, `temporada`, `fechaInicio`, `fechaFin` y los 8 importes de costos. Responde **201** con el festival creado. | ADMIN | Radino Nieva, Lucas Emanuel | [PR #2](https://github.com/nicobasa/epicentro-gourmet/pull/2) |
+| `PedidoRestController` | `GET /api/pedidos/buscar` | `festivalId`, `unidadId`, `desde`, `hasta` (fecha y hora, AAAA-MM-DDThh:mm:ss). | Público | Fernández, Candela | [PR #5](https://github.com/nicobasa/epicentro-gourmet/pull/5) |
+| `PedidoRestController` | `POST /api/pedidos` | JSON con `festivalId`, `unidadVentaId`, `plato1Id`, `cantidad1` y, opcionalmente, `plato2Id`, `cantidad2`. Fecha y hora actuales; solo un festival en curso hoy; caja del día abierta. Responde **201**. | CAJERO / RESPONSABLE de la unidad, ADMIN | Fernández, Candela | [PR #5](https://github.com/nicobasa/epicentro-gourmet/pull/5) |
+| `PlatoRestController` | `GET /api/platos/buscar` | `unidadId`, `nombre` (contiene), `precioMin`, `precioMax`. | Público | Basalo, Nicolás Ariel | [PR #1](https://github.com/nicobasa/epicentro-gourmet/pull/1) |
+| `PlatoRestController` | `POST /api/platos` | JSON con `unidadId`, `nombre`, `precioVenta`, `costoProduccion`. Agrega el plato al menú de la unidad. Responde **201**. | RESPONSABLE de esa unidad, ADMIN | Basalo, Nicolás Ariel | [PR #1](https://github.com/nicobasa/epicentro-gourmet/pull/1) |
+| `UnidadVentaRestController` | `GET /api/unidades/buscar` | `nombre` (contiene), `codigo` (contiene), `festivalId`. | Público | Kersevan, Iván Gabriel | [PR #4](https://github.com/nicobasa/epicentro-gourmet/pull/4) |
+| `UnidadVentaRestController` | `POST /api/unidades/vincular` | `festivalId`, `unidadId`. Vincula la unidad al festival y conserva su canon. | ADMIN | Kersevan, Iván Gabriel | [PR #4](https://github.com/nicobasa/epicentro-gourmet/pull/4) |
 
 ### Cómo probar en Swagger (defensa)
 
@@ -58,7 +58,7 @@ Seguridad de la API: `/api/**` tiene su propia cadena de Spring Security con HTT
 
 ### Flujo de trabajo en Git
 
-- Rama del hito: `api-rest`. Cada integrante trabaja en una rama propia que sale de `api-rest` (por ejemplo `api-rest/festivales`, `api-rest/pedidos`, `api-rest/platos`, `api-rest/unidades`).
+- Rama del hito: `api-rest`. Cada integrante trabaja en una rama propia que sale de `api-rest` (`hito3/lucas-festivales`, `hito3/candela-pedidos`, `hito3/nicolas-platos`, `hito3/ivan-unidades`).
 - Cada rama se integra con un Pull Request hacia `api-rest`, con descripción y comentarios de revisión. Los enlaces se listan en la tabla anterior.
 
 ## Requisitos y configuración MySQL
@@ -80,7 +80,7 @@ Seguridad de la API: `/api/**` tiene su propia cadena de Spring Security con HTT
 | `MAIL_PASSWORD` | Contraseña de aplicación de Gmail | (vacía) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Administrador que se crea al iniciar, si no existe | `admin` / (vacía: no se crea) |
 
-Para desarrollo local, copiar **`.env.example`** como **`.env`** en la carpeta del proyecto (la que contiene `pom.xml`) y completar los valores. La aplicación lo lee automáticamente (`spring.config.import=optional:file:.env[.properties]`) y la configuración de VS Code (`.vscode/launch.json`) también lo usa. **`.env` está en `.gitignore` y nunca se sube al repositorio.** En IntelliJ, el directorio de trabajo de la configuración de ejecución debe ser esa misma carpeta.
+Para desarrollo local, copiar **`.env.example`** como **`.env`** en la carpeta del proyecto (la que contiene `pom.xml`) y completar los valores. La aplicación lo lee automáticamente (`spring.config.import=optional:file:.env[.properties]`). **`.env` está en `.gitignore` y nunca se sube al repositorio.** En IntelliJ, el directorio de trabajo de la configuración de ejecución debe ser esa misma carpeta.
 
 También se pueden definir en la terminal antes de iniciar:
 
@@ -105,7 +105,7 @@ Usar un nombre nuevo si esa base ya existe y se quiere una demostración limpia.
 
 ## Compilar e iniciar
 
-Abrir en VS Code la carpeta que contiene `pom.xml`. La ruta del JDK en `.vscode/settings.json` es local y debe adaptarse al trasladar el proyecto a otra computadora.
+Abrir en VS Code la carpeta que contiene `pom.xml`. Configurar el editor para usar JDK 21.
 
 ```powershell
 .\mvnw.cmd --version
