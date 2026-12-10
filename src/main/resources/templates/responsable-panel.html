@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestión de Unidad - Epicentro Gourmet</title><link rel="stylesheet" th:href="@{/css/styles.css}"></head>
+<body>
+<nav class="navbar"><a th:href="@{/}" class="navbar-brand">Epicentro Gourmet</a><div class="navbar-actions"><a th:href="@{/pedidos/nuevo}" class="btn">Pedidos</a><a th:href="@{/}" class="btn btn-outline">Inicio</a><a th:href="@{/cuenta/ajustes}" class="btn btn-secondary">Ajustes de mi cuenta</a><form th:action="@{/logout}" method="post"><button class="btn btn-secondary">Cerrar sesión</button></form></div></nav>
+<main class="container">
+  <div th:if="${mensajeExito}" class="alert alert-success" th:text="${mensajeExito}"></div><div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+  <div class="card"><h2>Gestión de Unidad de Venta</h2><div th:if="${unidad != null}"><p><strong th:text="${unidad.nombreComercial + ' (' + unidad.codigo + ')'}"></strong> · <span th:text="${unidad.class.simpleName}"></span> · <span th:text="${unidad.superficie + ' m²'}"></span></p></div>
+    <form method="get" th:action="@{/responsable/panel}" class="form-row" th:if="${unidades.size() > 1}"><div class="form-group"><label>Unidad</label><select name="unidadId" onchange="this.form.submit()"><option th:each="u : ${unidades}" th:value="${u.id}" th:text="${u.nombreComercial}" th:selected="${u.id == unidad.id}"></option></select></div></form>
+    <form method="get" th:action="@{/responsable/panel}" class="form-row"><input type="hidden" name="unidadId" th:value="${unidad.id}"><div class="form-group"><label>Festival</label><select name="festivalId"><option th:each="f : ${festivales}" th:value="${f.id}" th:text="${f.nombre}" th:selected="${festivalSeleccionado != null and f.id == festivalSeleccionado.id}"></option></select></div><div class="form-group"><label>Nombre contiene</label><input name="nombre" th:value="${filtroNombre}"></div><div class="form-group"><label>DNI</label><input type="text" inputmode="numeric" name="dni" maxlength="8" pattern="[0-9]{7,8}" th:value="${filtroDni}"></div><div class="form-group"><label for="filtroTipo">Puesto</label><select name="tipo" id="filtroTipo"><option value="">Todos los puestos</option><option value="Cajero" th:selected="${filtroTipo == 'Cajero'}">Cajero</option><option value="Cocinero" th:selected="${filtroTipo == 'Cocinero'}">Cocina (todas las categorías)</option></select></div><button class="btn">Aplicar filtros</button></form>
+  </div>
+  <div class="card"><h2>Personal activo</h2><div class="table-wrapper"><table><thead><tr><th>Empleado</th><th>DNI</th><th>Ingreso</th><th>Puesto</th><th>Liquidación</th><th>Acciones</th></tr></thead><tbody>
+    <tr th:each="emp : ${empleados}"><td th:text="${emp.nombre + ' ' + emp.apellido}"></td><td th:text="${emp.dni}"></td><td th:text="${emp.fechaIngreso}"></td><td th:text="${emp.puestoDescripcion}"></td><td class="money" th:if="${sueldos.containsKey(emp.id)}" th:text="${'$ ' + #numbers.formatDecimal(sueldos[emp.id],1,'POINT',2,'COMMA')}"></td><td th:unless="${sueldos.containsKey(emp.id)}">Sin asignación en este festival</td><td><form th:action="@{/responsable/empleados/baja/{id}(id=${emp.id})}" method="post"><input type="hidden" name="unidadId" th:value="${unidad.id}"><button class="btn btn-secondary" type="submit">Baja lógica</button></form><details><summary>Asignar festival</summary><form th:action="@{/responsable/empleados/{id}/asignar-festival(id=${emp.id})}" method="post"><input type="hidden" name="unidadId" th:value="${unidad.id}"><select name="festivalId" required><option th:each="f : ${festivales}" th:value="${f.id}" th:text="${f.nombre}"></option></select><button class="btn">Asignar</button></form></details><details><summary>Modificar</summary><form th:action="@{/responsable/empleados/modificar/{id}(id=${emp.id})}" method="post"><input type="hidden" name="unidadId" th:value="${unidad.id}"><input name="nombre" th:value="${emp.nombre}" required><input name="apellido" th:value="${emp.apellido}" required><input type="date" name="fechaNacimiento" th:value="${emp.fechaNacimiento}" required><input type="email" name="emailUsuario" th:value="${emp.usuario.username}" required><div th:if="${emp instanceof T(com.epicentrogourmet.test.entity.Cajero)}"><select name="turno"><option value="Mañana" th:selected="${emp.turno == 'Mañana' or emp.turno == 'Manana'}">Mañana</option><option value="Noche" th:selected="${emp.turno == 'Noche'}">Noche</option></select></div><div th:if="${emp instanceof T(com.epicentrogourmet.test.entity.Cocinero)}"><input name="especialidadCulinaria" th:value="${emp.especialidadCulinaria}"><select name="categoriaCocina"><option th:each="c : ${T(com.epicentrogourmet.test.entity.CategoriaCocina).values()}" th:value="${c}" th:text="${c.descripcion}" th:selected="${c == emp.categoria}"></option></select></div><button class="btn">Guardar</button></form></details></td></tr>
+  </tbody></table></div></div>
+  <div class="card" th:if="${!empleadosInactivos.isEmpty()}"><h2>Personal inactivo</h2>
+    <p>Reactivá a un empleado de esta unidad conservando su cuenta, contraseña, fecha de ingreso e historial.</p>
+    <div class="table-wrapper"><table><thead><tr><th>Empleado</th><th>DNI</th><th>Puesto</th><th>Acción</th></tr></thead><tbody>
+      <tr th:each="emp : ${empleadosInactivos}"><td th:text="${emp.nombre + ' ' + emp.apellido}"></td><td th:text="${emp.dni}"></td><td th:text="${emp.puestoDescripcion}"></td>
+      <td><form th:action="@{/responsable/empleados/reactivar/{id}(id=${emp.id})}" method="post"><input type="hidden" name="unidadId" th:value="${unidad.id}"><button class="btn">Reactivar</button></form></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="card" id="alta-personal"><h2>Alta de personal</h2>
+    <p>La fecha de ingreso se registra automáticamente con la fecha de hoy: <strong th:text="${#temporals.format(hoy, 'dd/MM/yyyy')}"></strong>.</p>
+    <p>El alta se confirma cuando se envía el correo con la contraseña temporal.</p>
+    <form th:action="@{/responsable/empleados/alta}" th:object="${altaForm}" method="post">
+      <input type="hidden" th:field="*{unidadId}">
+      <div class="form-row">
+        <div class="form-group"><label for="nombre">Nombre</label><input type="text" th:field="*{nombre}" maxlength="100" required></div>
+        <div class="form-group"><label for="apellido">Apellido</label><input type="text" th:field="*{apellido}" maxlength="100" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="dni">DNI</label><input type="text" inputmode="numeric" th:field="*{dni}" pattern="[0-9]{7,8}" minlength="7" maxlength="8" title="Entre 7 y 8 dígitos, sin puntos ni letras" required></div>
+        <div class="form-group"><label for="emailUsuario">Email de acceso</label><input type="email" th:field="*{emailUsuario}" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="fechaNacimiento">Nacimiento</label><input type="date" th:field="*{fechaNacimiento}" th:max="${hoy.minusYears(18)}" required></div>
+        <div class="form-group"><label for="tipoEmpleado">Puesto</label><select th:field="*{tipoEmpleado}" onchange="cambiarPuesto()"><option value="CAJERO">Cajero</option><option value="COCINERO">Cocina</option></select></div>
+      </div>
+      <div class="form-row">
+        <div id="grupoCajero" class="form-group"><label for="turno">Turno</label><select th:field="*{turno}"><option value="Mañana">Mañana</option><option value="Noche">Noche</option></select></div>
+        <div id="grupoCocinero" class="form-group"><label for="categoriaCocina">Categoría de cocina</label><select th:field="*{categoriaCocina}"><option th:each="c : ${T(com.epicentrogourmet.test.entity.CategoriaCocina).values()}" th:value="${c}" th:text="${c.descripcion}"></option></select><label for="especialidadCulinaria">Especialidad</label><input type="text" th:field="*{especialidadCulinaria}"></div>
+      </div>
+      <fieldset><legend>Festivales y período de trabajo</legend><p>Podés asignar eventos vigentes o futuros. En un evento vigente, el período empieza hoy.</p>
+        <div th:each="f : ${festivales}" th:if="${!f.fechaFin.isBefore(hoy)}"><label><input type="checkbox" th:field="*{festivalIds}" th:value="${f.id}"><span th:text="${f.nombre + ' (' + #temporals.format(f.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(f.fechaFin, 'dd/MM/yyyy') + ')'}"></span></label></div>
+      </fieldset><button class="btn">Guardar y enviar credenciales</button>
+    </form>
+  </div>
+  <div class="card"><h2>Menú de la unidad</h2><div class="table-wrapper"><table><thead><tr><th>Plato</th><th>Precio</th><th>Costo de producción</th><th>Administrar</th></tr></thead><tbody><tr th:each="pl : ${platos}"><td th:text="${pl.nombre}"></td><td class="money" th:text="${'$ ' + #numbers.formatDecimal(pl.precioVenta, 1, 'POINT', 2, 'COMMA')}"></td><td class="money" th:text="${'$ ' + #numbers.formatDecimal(pl.costoProduccion, 1, 'POINT', 2, 'COMMA')}"></td><td><form th:action="@{/responsable/platos/modificar/{id}(id=${pl.id})}" method="post"><input type="hidden" name="unidadId" th:value="${unidad.id}"><input name="nombre" th:value="${pl.nombre}" required><span class="money-field"><span class="money-prefix" aria-hidden="true">$</span><input type="number" step="0.01" name="precio" th:value="${pl.precioVenta}" required></span><span class="money-field"><span class="money-prefix" aria-hidden="true">$</span><input type="number" step="0.01" name="costo" th:value="${pl.costoProduccion}" required></span><button class="btn">Actualizar</button></form><form th:action="@{/responsable/platos/baja/{id}(id=${pl.id})}" method="post"><input type="hidden" name="unidadId" th:value="${unidad.id}"><button class="btn btn-secondary">Quitar del menú</button></form></td></tr></tbody></table></div><h3>Agregar plato</h3><form th:action="@{/responsable/platos/alta}" method="post" class="form-row"><input type="hidden" name="unidadId" th:value="${unidad.id}"><div class="form-group"><label>Nombre</label><input name="nombre" required></div><div class="form-group"><label>Precio</label><span class="money-field"><span class="money-prefix" aria-hidden="true">$</span><input type="number" name="precio" min="0.01" step="0.01" required></span></div><div class="form-group"><label>Costo de producción</label><span class="money-field"><span class="money-prefix" aria-hidden="true">$</span><input type="number" name="costo" min="0" step="0.01" required></span></div><button class="btn">Agregar plato</button></form></div>
+  <div class="card" id="liquidacion-haberes" th:if="${festivalSeleccionado != null}"><h2>Liquidación de haberes</h2>
+    <p>Festival <strong th:text="${festivalSeleccionado.nombre}"></strong>
+      (<span th:text="${#temporals.format(festivalSeleccionado.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(festivalSeleccionado.fechaFin, 'dd/MM/yyyy')}"></span>).
+      Para ver otro festival, elegilo en el filtro de arriba.</p>
+    <p class="subtitle">Sueldo = (sueldo base + adicional del rol) × porcentaje por días trabajados en el evento:
+      hasta 15 días 50%, de 16 a 30 días 100%, más de 30 días (días ÷ 15 + 1) × 50%.
+      Cocina cobra un plus fijo por categoría; Cajero cobra antigüedad por año.</p>
+    <p th:if="${liquidacion.isEmpty()}">No hay personal asignado a este festival.</p>
+    <div class="table-wrapper" th:unless="${liquidacion.isEmpty()}"><table>
+      <thead><tr><th>Empleado</th><th>DNI</th><th>Rol</th><th>Período trabajado</th><th>Días del evento</th><th>Sueldo base</th><th>Adicional del rol</th><th>% por días</th><th>Total a liquidar</th></tr></thead>
+      <tbody>
+        <tr th:each="l : ${liquidacion}">
+          <td><span th:text="${l.empleado}"></span><small th:unless="${l.activo}"> (baja)</small></td>
+          <td th:text="${l.dni}"></td>
+          <td th:text="${l.rol}"></td>
+          <td th:text="${#temporals.format(l.desde, 'dd/MM/yyyy') + ' al ' + #temporals.format(l.hasta, 'dd/MM/yyyy')}"></td>
+          <td th:text="${l.diasTrabajados}"></td>
+          <td class="money" th:text="${'$ ' + #numbers.formatDecimal(l.sueldoBase,1,'POINT',2,'COMMA')}"></td>
+          <td class="money"><span th:text="${'$ ' + #numbers.formatDecimal(l.adicional,1,'POINT',2,'COMMA')}"></span><br><small th:text="${l.conceptoAdicional}"></small></td>
+          <td th:text="${l.porcentaje + ' %'}"></td>
+          <td class="money"><strong th:text="${'$ ' + #numbers.formatDecimal(l.total,1,'POINT',2,'COMMA')}"></strong></td>
+        </tr>
+      </tbody>
+      <tfoot><tr><td colspan="8"><strong>Total de haberes del festival</strong></td><td class="money"><strong th:text="${'$ ' + #numbers.formatDecimal(totalHaberes,1,'POINT',2,'COMMA')}"></strong></td></tr></tfoot>
+    </table></div>
+  </div>
+  <div class="card" th:if="${festivalSeleccionado != null}"><h2>Reportes de la unidad</h2><p id="periodo-festival"><strong>Fechas del festival:</strong> <span th:text="${#temporals.format(festivalSeleccionado.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(festivalSeleccionado.fechaFin, 'dd/MM/yyyy')}"></span></p><p th:text="${'Recaudación total del festival: $ ' + #numbers.formatDecimal(reporteVenta.recaudacion,1,'POINT',2,'COMMA')}"></p><p th:text="${'Recaudación de esta unidad: $ ' + #numbers.formatDecimal(recaudacion,1,'POINT',2,'COMMA')}"></p><p th:text="${'Canon: $ ' + #numbers.formatDecimal(canon,1,'POINT',2,'COMMA')}"></p><p th:if="${platoEstrella != null}" th:text="${'Plato estrella: ' + platoEstrella.nombre + ' (' + platoEstrella.cantidadVendida + ' pedidos)'}"></p><form method="get" th:action="@{/responsable/panel}" class="form-row"><input type="hidden" name="unidadId" th:value="${unidad.id}"><input type="hidden" name="festivalId" th:value="${festivalSeleccionado.id}"><div class="form-group"><label>Desde</label><input type="date" name="desde" aria-describedby="periodo-festival" th:min="${festivalSeleccionado.fechaInicio}" th:max="${festivalSeleccionado.fechaFin}" th:value="${desde != null ? desde : festivalSeleccionado.fechaInicio}"></div><div class="form-group"><label>Hasta</label><input type="date" name="hasta" aria-describedby="periodo-festival" th:min="${festivalSeleccionado.fechaInicio}" th:max="${festivalSeleccionado.fechaFin}" th:value="${hasta != null ? hasta : festivalSeleccionado.fechaFin}"></div><button class="btn">Calcular rentabilidad</button></form><p th:if="${rentabilidad != null}" th:text="${'Rentabilidad neta del período: $ ' + #numbers.formatDecimal(rentabilidad,1,'POINT',2,'COMMA')}"></p></div>
+</main>
+<script>function cambiarPuesto(){const tipo=document.getElementById('tipoEmpleado').value;document.getElementById('grupoCajero').style.display=tipo==='CAJERO'?'block':'none';document.getElementById('grupoCocinero').style.display=tipo==='COCINERO'?'block':'none';}cambiarPuesto();</script>
+<footer class="site-footer"><div class="footer-group">Epicentro Gourmet</div><p class="footer-subtitle">Trabajo Práctico Hito 3</p></footer>
+</body></html>
